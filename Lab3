@@ -1,0 +1,178 @@
+using System;
+
+class Hunter
+{
+    public string Name;
+    public int Health;
+    public int Gold;
+    public int Arrows;
+    public int Loot;
+
+    public Hunter(string name, int health, int gold, int arrows)
+    {
+        Name = name;
+        Health = health;
+        Gold = gold;
+        Arrows = arrows;
+        Loot = 0;
+    }
+
+    public bool Hunt(Random rnd)
+    {
+        if (Health <= 0)
+        {
+            Console.WriteLine(Name + " не може полювати: немає здоров'я");
+            return false;
+        }
+        if (Arrows <= 0)
+        {
+            Console.WriteLine(Name + " не може полювати: немає стріл");
+            return false;
+        }
+
+        Arrows--;
+        int damage = rnd.Next(1, 11);
+        Health -= damage;
+        if (Health < 0) Health = 0;
+
+        if (rnd.Next(100) < 60)
+        {
+            int reward = rnd.Next(5, 16);
+            Loot++;
+            Gold += reward;
+            Console.WriteLine(Name + ": успішне полювання! Здобич +1, золото +" + reward + ", втрачено здоров'я: " + damage);
+        }
+        else
+        {
+            Console.WriteLine(Name + ": невдале полювання. Втрачено здоров'я: " + damage);
+        }
+        return true;
+    }
+
+    public void BuyArrows(int count)
+    {
+        int price = 5;
+        int cost = count * price;
+        if (count <= 0)
+        {
+            Console.WriteLine("Кількість має бути більшою за 0");
+        }
+        else if (cost > Gold)
+        {
+            Console.WriteLine("Недостатньо золота. Потрібно: " + cost + ", є: " + Gold);
+        }
+        else
+        {
+            Gold -= cost;
+            Arrows += count;
+            Console.WriteLine(Name + " купив стріл: " + count + " за " + cost + " золота");
+        }
+    }
+
+    public void PrintInfo()
+    {
+        Console.WriteLine("Мисливець: " + Name);
+        Console.WriteLine("Здоров'я: " + Health);
+        Console.WriteLine("Золото: " + Gold);
+        Console.WriteLine("Стріли: " + Arrows);
+        Console.WriteLine("Здобич: " + Loot);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random();
+
+        Hunter h1 = new Hunter("Робін", 100, 50, 5);
+        Hunter h2 = new Hunter("Леголас", 100, 50, 5);
+
+        Console.WriteLine("Початкова інформація:");
+        h1.PrintInfo();
+        Console.WriteLine();
+        h2.PrintInfo();
+        Console.WriteLine();
+
+        bool exit = false;
+        while (!exit)
+        {
+            Console.WriteLine("Меню (керування мисливцем " + h1.Name + "):");
+            Console.WriteLine("1 - Полювати");
+            Console.WriteLine("2 - Купити стріли (5 золота за стрілу)");
+            Console.WriteLine("3 - Інформація");
+            Console.WriteLine("4 - Змагання двох мисливців");
+            Console.WriteLine("0 - Вихід");
+            Console.Write("Ваш вибір: ");
+            string choice = Console.ReadLine();
+            Console.WriteLine();
+
+            if (choice == "1")
+            {
+                h1.Hunt(rnd);
+            }
+            else if (choice == "2")
+            {
+                Console.Write("Скільки стріл купити: ");
+                int count;
+                if (int.TryParse(Console.ReadLine(), out count))
+                    h1.BuyArrows(count);
+                else
+                    Console.WriteLine("Некоректне число");
+            }
+            else if (choice == "3")
+            {
+                h1.PrintInfo();
+            }
+            else if (choice == "4")
+            {
+                Competition(h1, h2, rnd);
+                exit = true;
+            }
+            else if (choice == "0")
+            {
+                exit = true;
+            }
+            else
+            {
+                Console.WriteLine("Невірний вибір");
+            }
+            Console.WriteLine();
+        }
+    }
+
+    static void Competition(Hunter h1, Hunter h2, Random rnd)
+    {
+        int startLoot1 = h1.Loot;
+        int startLoot2 = h2.Loot;
+
+        Console.WriteLine("Змагання починається!");
+        Console.WriteLine();
+
+        for (int round = 1; round <= 5; round++)
+        {
+            Console.WriteLine("Раунд " + round);
+            h1.Hunt(rnd);
+            h2.Hunt(rnd);
+        }
+
+        int result1 = h1.Loot - startLoot1;
+        int result2 = h2.Loot - startLoot2;
+
+        Console.WriteLine();
+        Console.WriteLine("Результати змагання:");
+        Console.WriteLine(h1.Name + ": здобич " + result1);
+        h1.PrintInfo();
+        Console.WriteLine();
+        Console.WriteLine(h2.Name + ": здобич " + result2);
+        h2.PrintInfo();
+        Console.WriteLine();
+
+        if (result1 > result2)
+            Console.WriteLine("Переміг " + h1.Name);
+        else if (result2 > result1)
+            Console.WriteLine("Переміг " + h2.Name);
+        else
+            Console.WriteLine("Нічия");
+    }
+}
