@@ -1,0 +1,62 @@
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Random rnd = new Random();
+        int groupCount = rnd.Next(3, 6);
+        int[][] marks = new int[groupCount][];
+
+        for (int i = 0; i < groupCount; i++)
+        {
+            int size = rnd.Next(10, 31);
+            marks[i] = new int[size];
+            for (int j = 0; j < size; j++)
+            {
+                marks[i][j] = rnd.Next(60, 101);
+            }
+        }
+
+        int totalSum = 0;
+        int totalCount = 0;
+        int totalMin = int.MaxValue;
+        int totalMax = int.MinValue;
+
+        for (int i = 0; i < marks.Length; i++)
+        {
+            int sum = 0;
+            int min = marks[i][0];
+            int max = marks[i][0];
+
+            for (int j = 0; j < marks[i].Length; j++)
+            {
+                int m = marks[i][j];
+                sum += m;
+                if (m < min) min = m;
+                if (m > max) max = m;
+            }
+
+            double avg = (double)sum / marks[i].Length;
+
+            Console.WriteLine("Група " + (i + 1) + " (студентів: " + marks[i].Length + ")");
+            Console.WriteLine("Оцінки: " + string.Join(" ", marks[i]));
+            Console.WriteLine("Середній бал: " + avg.ToString("F2"));
+            Console.WriteLine("Мінімум: " + min);
+            Console.WriteLine("Максимум: " + max);
+            Console.WriteLine();
+
+            totalSum += sum;
+            totalCount += marks[i].Length;
+            if (min < totalMin) totalMin = min;
+            if (max > totalMax) totalMax = max;
+        }
+
+        double totalAvg = (double)totalSum / totalCount;
+
+        Console.WriteLine("Потік (студентів: " + totalCount + ")");
+        Console.WriteLine("Середній бал: " + totalAvg.ToString("F2"));
+        Console.WriteLine("Мінімум: " + totalMin);
+        Console.WriteLine("Максимум: " + totalMax);
+    }
+}
