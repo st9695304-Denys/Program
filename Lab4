@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+
+class Book
+{
+    public int Id { get; private set; }
+    public string Title { get; private set; }
+    public string Author { get; private set; }
+    public bool IsAvailable { get; private set; }
+
+    public Book(int id, string title, string author)
+    {
+        Id = id;
+        Title = title;
+        Author = author;
+        IsAvailable = true;
+    }
+
+    internal void MarkTaken()
+    {
+        IsAvailable = false;
+    }
+
+    internal void MarkReturned()
+    {
+        IsAvailable = true;
+    }
+
+    public override string ToString()
+    {
+        return "[" + Id + "] \"" + Title + "\" - " + Author;
+    }
+}
+
+class User
+{
+    private List<Book> borrowedBooks = new List<Book>();
+
+    public int Id { get; private set; }
+    public string Name { get; private set; }
+
+    public User(int id, string name)
+    {
+        Id = id;
+        Name = name;
+    }
+
+    public List<Book> GetBorrowedBooks()
+    {
+        return new List<Book>(borrowedBooks);
+    }
+
+    public bool HasBook(Book book)
+    {
+        return borrowedBooks.Contains(book);
+    }
+
+    internal void AddBook(Book book)
+    {
+        borrowedBooks.Add(book);
+    }
+
+    internal void RemoveBook(Book book)
+    {
+        borrowedBooks.Remove(book);
+    }
+
+    public override string ToString()
+    {
+        return "[" + Id + "] " + Name + " (книг в оренді: " + borrowedBooks.Count + ")";
+    }
+}
+
+class Library
+{
+    private List<Book> books = new List<Book>();
+    private List<User> users = new List<User>();
+
+    public void AddBook(Book book)
+    {
+        if (FindBook(book.Id) != null)
+        {
+            Console.WriteLine("Помилка: книга з id " + book.Id + " вже існує");
+            return;
+        }
+        books.Add(book);
+    }
+
+    public void AddUser(User user)
+    {
+        if (FindUser(user.Id) != null)
+        {
+            Console.WriteLine("Помилка: користувач з id " + user.Id + " вже існує");
+            return;
+        }
+        users.Add(user);
+    }
+
+    private Book FindBook(int id)
+    {
+        foreach (Book b in books)
+        {
+            if (b.Id == id) return b;
+        }
+        return null;
+    }
+
+    private User FindUser(int id)
+    {
+        foreach (User u in users)
+        {
+            if (u.Id == id) return u;
+        }
+        return null;
+    }
+
+    public void IssueBook(int userId, int bookId)
+    {
+        User user = FindUser(userId);
+        Book book = FindBook(bookId);
+
+        if (user == null)
+        {
+            Console.WriteLine("Помилка: користувача з id " + userId + " не існує");
+            return;
+        }
+        if (book == null)
+        {
+            Console.WriteLine("Помилка: книги з id " + bookId + " не існує");
+            return;
+        }
+        if (!book.IsAvailable)
+        {
+            Console.WriteLine("Помилка: книга \"" + book.Title + "\" вже видана іншому користувачу");
+            return;
+        }
+
+        book.MarkTaken();
+        user.AddBook(book);
+        Console.WriteLine("Книгу \"" + book.Title + "\" видано користувачу " + user.Name);
+    }
+
+    public void ReturnBook(int userId, int bookId)
+    {
+        User user = FindUser(userId);
+        Book book = FindBook(bookId);
+
+        if (user == null)
+        {
+            Console.WriteLine("Помилка: користувача з id " + userId + " не існує");
+            return;
+        }
+        if (book == null)
+        {
+            Console.WriteLine("Помилка: книги з id " + bookId + " не існує");
+            return;
+        }
+        if (!user.HasBook(book))
+        {
+            Console.WriteLine("Помилка: користувач " + user.Name + " не орендував книгу \"" + book.Title + "\"");
+            return;
+        }
+
+        user.RemoveBook(book);
+        book.MarkReturned();
+        Console.WriteLine("Користувач " + user.Name + " повернув книгу \"" + book.Title + "\"");
+    }
+
+    public void PrintAllBooks()
+    {
+        Console.WriteLine("Усі книги:");
+        foreach (Book b in books)
+        {
+            string status = b.IsAvailable ? "доступна" : "в оренді";
+            Console.WriteLine("  " + b + " - " + status);
+        }
+    }
+
+    public void PrintAvailableBooks()
+    {
+        Console.WriteLine("Доступні книги:");
+        int count = 0;
+        foreach (Book b in books)
+        {
+            if (b.IsAvailable)
+            {
+                Console.WriteLine("  " + b);
+                count++;
+            }
+        }
+        if (count == 0) Console.WriteLine("  немає");
+    }
+
+    public void PrintRentedBooks()
+    {
+        Console.WriteLine("Книги в оренді:");
+        int count = 0;
+        foreach (User u in users)
+        {
+            foreach (Book b in u.GetBorrowedBooks())
+            {
+                Console.WriteLine("  " + b + " - у користувача " + u.Name);
+                count++;
+            }
+        }
+        if (count == 0) Console.WriteLine("  немає");
+    }
+
+    public void PrintUsers()
+    {
+        Console.WriteLine("Користувачі:");
+        foreach (User u in users)
+        {
+            Console.WriteLine("  " + u);
+            foreach (Book b in u.GetBorrowedBooks())
+            {
+                Console.WriteLine("      " + b);
+            }
+        }
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Library library = new Library();
+
+        library.AddBook(new Book(1, "Кобзар", "Тарас Шевченко"));
+        library.AddBook(new Book(2, "Лісова пісня", "Леся Українка"));
+        library.AddBook(new Book(3, "Intermezzo", "Михайло Коцюбинський"));
+        library.AddBook(new Book(4, "Захар Беркут", "Іван Франко"));
+
+        library.AddUser(new User(1, "Денис"));
+        library.AddUser(new User(2, "Олена"));
+
+        library.PrintAllBooks();
+        library.PrintUsers();
+        Console.WriteLine();
+
+        library.PrintAvailableBooks();
+        Console.WriteLine();
+
+        library.IssueBook(1, 2);
+        Console.WriteLine();
+
+        library.IssueBook(2, 2);
+        Console.WriteLine();
+
+        library.IssueBook(2, 10);
+        library.IssueBook(5, 1);
+        Console.WriteLine();
+
+        library.PrintAvailableBooks();
+        library.PrintRentedBooks();
+        Console.WriteLine();
+
+        library.ReturnBook(2, 2);
+        Console.WriteLine();
+
+        library.ReturnBook(1, 2);
+        Console.WriteLine();
+
+        library.PrintAvailableBooks();
+        library.PrintRentedBooks();
+        Console.WriteLine();
+
+        library.PrintUsers();
+    }
+}
